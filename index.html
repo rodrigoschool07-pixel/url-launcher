@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Launcher</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      height: 100vh;
+    }
+    .top-bar {
+      width: 100%;
+      padding: 15px;
+      background: #f0f2f5;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    input {
+      flex: 1;
+      max-width: 400px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button#goBtn {
+      background: #007bff;
+      color: white;
+    }
+    button#goBtn:hover {
+      background: #0056b3;
+    }
+    button#clearBtn {
+      background: #dc3545;
+      color: white;
+    }
+    button#clearBtn:hover {
+      background: #a71d2a;
+    }
+    iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <input id="urlInput" type="text" placeholder="Enter a URL (https://...)" />
+    <button id="goBtn" onclick="launchURL()">Go</button>
+    <button id="clearBtn" onclick="clearURL()">Clear</button>
+  </div>
+  <iframe id="viewer"></iframe>
+
+  <script>
+    function launchURL() {
+      let url = document.getElementById("urlInput").value.trim();
+      if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        url = "https://" + url;
+      }
+      document.getElementById("viewer").src = url;
+      localStorage.setItem("lastURL", url); // ✅ Save URL
+    }
+
+    function clearURL() {
+      document.getElementById("urlInput").value = "";
+      document.getElementById("viewer").src = "";
+      localStorage.removeItem("lastURL"); // ✅ Remove saved URL
+    }
+
+    // Enable Enter key to trigger Go
+    document.getElementById("urlInput").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        launchURL();
+      }
+    });
+
+    // Load saved URL on page load
+    window.onload = function() {
+      const savedURL = localStorage.getItem("lastURL");
+      if (savedURL) {
+        document.getElementById("urlInput").value = savedURL;
+        document.getElementById("viewer").src = savedURL;
+      }
+    }
+  </script>
+</body>
+</html>
